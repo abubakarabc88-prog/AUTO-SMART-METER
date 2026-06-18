@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZECO // Smart Grid Terminal</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* ========== VARIABLES ========== */
+        :root {
+            --bg-dark: #060e1a;
+            --panel-bg: rgba(10, 25, 47, 0.85);
+            --neon-cyan: #00f0ff;
+            --neon-green: #69f0ae;
+            --neon-red: #ff5252;
+            --neon-orange: #ffd740;
+            --zeco-gold: #FFD700;
+            --zeco-green: #00A86B;
+            --text-main: #e2e8f0;
+            --text-dim: #8892b0;
+            --border-glow: rgba(255, 215, 0, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: #060e1a;
+            color: var(--text-main);
+            overflow-x: hidden;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(255, 215, 0, 0.08) 0, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(0, 240, 255, 0.05) 0, transparent 50%);
+        }
+
+        .particle {
+            position: fixed;
+            background: var(--zeco-gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: float linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        /* ========== ZECO LOGO ========== */
+        .zeco-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .zeco-symbol {
+            display: inline-block;
+            width: 55px;
+            height: 55px;
+            border: 3px solid var(--zeco-gold);
+            border-radius: 50%;
+            position: relative;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 215, 0, 0.1), transparent);
+            animation: zecoPulse 3s ease-in-out infinite;
+        }
+
+        .zeco-symbol::before {
+            content: '⚡';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 28px;
+            color: var(--zeco-gold);
+        }
+
+        .zeco-symbol::after {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            right: -8px;
+            bottom: -8px;
+            border: 1px dashed rgba(255, 215, 0, 0.3);
+            border-radius: 50%;
+            animation: spin 20s linear infinite;
+        }
+
+        @keyframes zecoPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.2); }
+            50% { box-shadow: 0 0 40px rgba(255, 215, 0, 0.4); }
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .zeco-text {
+            font-size: 28px;
+            color: var(--zeco-gold);
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            letter-spacing: 4px;
+        }
+
+        /* Login subtitle - SMART METER */
+        .login-subtitle {
+            color: var(--text-dim);
+            font-size: 13px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-top: 6px;
+            font-weight: 300;
+            opacity: 0.7;
+        }
+
+        /* ========== LOGIN SCREEN ========== */
+        .login-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(6, 14, 26, 0.98);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000;
+        }
+
+        .login-box {
+            background: var(--panel-bg);
+            border: 2px solid var(--zeco-gold);
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.2);
+            padding: 50px 40px 40px 40px;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            position: relative;
+            animation: pulseGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.2); }
+            50% { box-shadow: 0 0 40px rgba(255, 215, 0, 0.4); }
+        }
+
+        .login-box::before {
+            content: '🔐 ZECO SECURE GATEWAY';
+            position: absolute;
+            top: -12px; left: 20px;
+            background: #060e1a;
+            padding: 0 15px;
+            font-size: 11px;
+            color: var(--zeco-gold);
+            letter-spacing: 2px;
+        }
+
+        /* Logo section with extra spacing */
+        .login-logo-section {
+            margin-bottom: 35px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.15);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        .input-group input {
+            width: 100%;
+            background: rgba(6, 14, 26, 0.9);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            padding: 14px;
+            color: var(--text-main);
+            font-size: 14px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--zeco-gold);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+        }
+
+        /* ========== BUTTONS ========== */
+        .btn {
+            width: 100%;
+            background: transparent;
+            border: 1px solid var(--zeco-gold);
+            color: var(--zeco-gold);
+            padding: 14px;
+            font-size: 13px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--zeco-gold);
+            color: var(--bg-dark);
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.5);
+            transform: scale(1.02);
+        }
+
+        .btn:disabled {
+            border-color: #334155;
+            color: #334155;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .btn-red { border-color: var(--neon-red); color: var(--neon-red); }
+        .btn-red:hover:not(:disabled) { 
+            background: var(--neon-red); 
+            color: var(--bg-dark); 
+            box-shadow: 0 0 25px rgba(255, 82, 82, 0.5);
+        }
+
+        .btn-green { border-color: var(--zeco-green); color: var(--zeco-green); }
+        .btn-green:hover:not(:disabled) { 
+            background: var(--zeco-green); 
+            color: var(--bg-dark); 
+            box-shadow: 0 0 25px rgba(0, 168, 107, 0.5);
+        }
+
+        .btn-orange { border-color: var(--neon-orange); color: var(--neon-orange); }
+        .btn-orange:hover:not(:disabled) { 
+            background: var(--neon-orange); 
+            color: var(--bg-dark); 
+            box-shadow: 0 0 25px rgba(255, 215, 64, 0.5);
+        }
+
+        /* ========== DASHBOARD ========== */
+        .dashboard-container {
+            display: none;
+            position: relative;
+            z-index: 10;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            margin-bottom: 25px;
+            background: var(--panel-bg);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-left: 5px solid var(--zeco-gold);
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo-area .meter-id {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 4px;
+            letter-spacing: 1px;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .connection-status {
+            padding: 6px 15px;
+            font-size: 11px;
+            border-radius: 20px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .status-connected {
+            background: rgba(0, 168, 107, 0.15);
+            color: var(--zeco-green);
+            border: 1px solid var(--zeco-green);
+        }
+
+        .status-disconnected {
+            background: rgba(255, 82, 82, 0.15);
+            color: var(--neon-red);
+            border: 1px solid var(--neon-red);
+        }
+
+        .btn-logout {
+            padding: 8px 16px;
+            font-size: 11px;
+            width: auto;
+            background: transparent;
+            border: 1px solid var(--neon-red);
+            color: var(--neon-red);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: var(--neon-red);
+            color: var(--bg-dark);
+        }
+
+        /* ========== WARNING BANNERS ========== */
+        .warning-banner {
+            background: rgba(255, 82, 82, 0.15);
+            border: 1px dashed var(--neon-red);
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            color: var(--neon-red);
+            display: none;
+            font-size: 13px;
+            line-height: 1.6;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .warning-banner i {
+            font-size: 20px;
+        }
+
+        .warning-banner.success {
+            background: rgba(0, 168, 107, 0.15);
+            border-color: var(--zeco-green);
+            color: var(--zeco-green);
+        }
+
+        /* ========== GRID LAYOUT ========== */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 968px) {
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            padding: 25px;
+            border-radius: 8px;
+            position: relative;
+            margin-bottom: 25px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+
+        .panel:hover {
+            border-color: rgba(255, 215, 0, 0.3);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.05);
+        }
+
+        .panel::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 15px; height: 15px;
+            border-top: 2px solid var(--zeco-gold);
+            border-right: 2px solid var(--zeco-gold);
+            opacity: 0.5;
+        }
+
+        .panel-title {
+            font-size: 13px;
+            color: var(--zeco-gold);
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .main-balance-display {
+            text-align: center;
+            padding: 15px 0;
+            border-bottom: 1px dashed rgba(255, 215, 0, 0.1);
+            margin-bottom: 15px;
+        }
+
+        .main-balance-display:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .big-value {
+            font-size: 42px;
+            font-weight: bold;
+            margin: 8px 0;
+            transition: all 0.3s;
+        }
+
+        .big-value .currency {
+            font-size: 16px;
+            opacity: 0.7;
+        }
+
+        .gold-text { 
+            color: var(--zeco-gold) !important; 
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.3) !important; 
+        }
+        
+        .green-text { 
+            color: var(--zeco-green) !important; 
+            text-shadow: 0 0 20px rgba(0, 168, 107, 0.3) !important; 
+        }
+
+        .cyan-text { 
+            color: var(--neon-cyan) !important; 
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.3) !important; 
+        }
+
+        .label-text {
+            font-size: 11px;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+        }
+
+        /* BALANCE ANIMATION */
+        .balance-update {
+            animation: balancePop 0.5s ease;
+        }
+
+        @keyframes balancePop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); color: var(--zeco-green); }
+            100% { transform: scale(1); }
+        }
+
+        .telemetry-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .tel-card {
+            background: rgba(6, 14, 26, 0.6);
+            padding: 15px;
+            border-left: 2px solid var(--zeco-gold);
+            border-radius: 4px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .tel-card:hover {
+            background: rgba(6, 14, 26, 0.8);
+            transform: translateY(-2px);
+        }
+
+        .tel-card .label {
+            font-size: 10px;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+        }
+
+        .tel-card .value {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 5px;
+            color: var(--zeco-gold);
+        }
+
+        .vat-status-badge {
+            padding: 3px 10px;
+            font-size: 10px;
+            border-radius: 12px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+
+        .vat-status-badge.paid {
+            background: rgba(0, 168, 107, 0.2);
+            color: var(--zeco-green);
+        }
+
+        .vat-status-badge.pending {
+            background: rgba(255, 82, 82, 0.2);
+            color: var(--neon-red);
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .relay-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: rgba(6, 14, 26, 0.6);
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .relay-status.on {
+            border-left: 4px solid var(--zeco-green);
+        }
+
+        .relay-status.off {
+            border-left: 4px solid var(--neon-red);
+        }
+
+        .relay-status .status-text {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .relay-status .status-text.on {
+            color: var(--zeco-green);
+        }
+
+        .relay-status .status-text.off {
+            color: var(--neon-red);
+        }
+
+        .relay-action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 15px;
+            background: rgba(6, 14, 26, 0.5);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            color: var(--text-dim);
+            cursor: pointer;
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--zeco-gold);
+            color: var(--text-main);
+        }
+
+        .tab-btn.active {
+            border-bottom: 2px solid var(--zeco-gold);
+            color: var(--zeco-gold);
+            background: rgba(10, 25, 47, 0.6);
+        }
+
+        .panel-container {
+            display: none;
+        }
+
+        .panel-container.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .preset-btn {
+            background: rgba(6, 14, 26, 0.8);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            color: var(--text-main);
+            padding: 8px 10px;
+            cursor: pointer;
+            font-size: 11px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .preset-btn:hover {
+            border-color: var(--zeco-gold);
+            color: var(--zeco-gold);
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .provider-select {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .provider-btn {
+            padding: 10px;
+            background: rgba(6, 14, 26, 0.6);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            color: var(--text-dim);
+            cursor: pointer;
+            text-align: center;
+            border-radius: 4px;
+            transition: all 0.3s;
+            font-size: 12px;
+        }
+
+        .provider-btn:hover {
+            border-color: var(--neon-orange);
+            color: var(--text-main);
+        }
+
+        .provider-btn.selected {
+            border-color: var(--neon-orange);
+            color: var(--neon-orange);
+            background: rgba(255, 215, 64, 0.1);
+        }
+
+        .auto-control {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: rgba(6, 14, 26, 0.6);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #334155;
+            transition: .3s;
+            border-radius: 26px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--zeco-gold);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 15px 25px;
+            border: 1px solid var(--zeco-gold);
+            border-left: 5px solid var(--zeco-gold);
+            color: var(--text-main);
+            z-index: 2000;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+            border-radius: 4px;
+            display: none;
+            max-width: 400px;
+            backdrop-filter: blur(10px);
+            background: rgba(6, 14, 26, 0.95);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .toast.error {
+            border-color: var(--neon-red);
+            border-left-color: var(--neon-red);
+        }
+
+        .toast.success {
+            border-color: var(--zeco-green);
+            border-left-color: var(--zeco-green);
+        }
+
+        #paymentStatus {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        #paymentStatus.success {
+            color: var(--zeco-green);
+            background: rgba(0, 168, 107, 0.1);
+        }
+
+        #paymentStatus.error {
+            color: var(--neon-red);
+            background: rgba(255, 82, 82, 0.1);
+        }
+
+        #transactionStatus {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 13px;
+            padding: 15px;
+            border-radius: 4px;
+            display: none;
+            line-height: 1.8;
+        }
+
+        #transactionStatus.processing {
+            background: rgba(255, 215, 0, 0.1);
+            color: var(--zeco-gold);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        #transactionStatus.success {
+            background: rgba(0, 168, 107, 0.15);
+            color: var(--zeco-green);
+            border: 1px solid var(--zeco-green);
+        }
+
+        #transactionStatus.error {
+            background: rgba(255, 82, 82, 0.15);
+            color: var(--neon-red);
+            border: 1px solid var(--neon-red);
+        }
+
+        .spinner {
+            display: inline-block;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* DEBUG PANEL */
+        .debug-panel {
+            background: rgba(6, 14, 26, 0.8);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            border-radius: 4px;
+            padding: 10px 15px;
+            margin-top: 10px;
+            font-size: 10px;
+            color: var(--text-dim);
+            font-family: monospace;
+            display: none;
+            max-height: 80px;
+            overflow-y: auto;
+        }
+
+        .debug-panel .debug-line {
+            padding: 2px 0;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.05);
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            .header-controls {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .telemetry-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .relay-action-grid {
+                grid-template-columns: 1fr;
+            }
+            .preset-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .login-box {
+                padding: 30px 20px 30px 20px;
+                margin: 20px;
+            }
+            .big-value {
+                font-size: 32px;
+            }
+            .panel {
+                padding: 20px;
+            }
+            .nav-tabs {
+                flex-wrap: wrap;
+            }
+            .tab-btn {
+                min-width: 80px;
+                font-size: 10px;
+                padding: 8px 10px;
+            }
+            .zeco-text {
+                font-size: 22px;
+            }
+            .zeco-symbol {
+                width: 45px;
+                height: 45px;
+            }
+            .zeco-symbol::before {
+                font-size: 22px;
+            }
+            .login-subtitle {
+                font-size: 11px;
+                letter-spacing: 3px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .telemetry-grid {
+                grid-template-columns: 1fr;
+            }
+            .provider-select {
+                grid-template-columns: 1fr;
+            }
+            .preset-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .big-value {
+                font-size: 28px;
+            }
+            .zeco-text {
+                font-size: 18px;
+            }
+            .zeco-symbol {
+                width: 40px;
+                height: 40px;
+            }
+            .zeco-symbol::before {
+                font-size: 18px;
+            }
+            .login-subtitle {
+                font-size: 10px;
+                letter-spacing: 2px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== TOAST NOTIFICATION ========== -->
+    <div class="toast" id="toast">
+        <span id="toastMessage">SYSTEM NOTIFICATION</span>
+    </div>
+
+    <!-- ========== LOGIN SCREEN ========== -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            
+            <!-- Logo Section with Spacing -->
+            <div class="login-logo-section">
+                <div class="zeco-logo">
+                    <div class="zeco-symbol"></div>
+                    <span class="zeco-text">ZECO</span>
+                </div>
+                <div class="login-subtitle">SMART METER</div>
+            </div>
+            
+            <div class="input-group">
+                <label><i class="fas fa-microchip"></i> METER ACCOUNT ID</label>
+                <input type="text" id="meterId" placeholder="e.g., MTR001" value="MTR001">
+            </div>
+            
+            <div class="input-group">
+                <label><i class="fas fa-key"></i> ACCESS KEY</label>
+                <input type="password" id="password" placeholder="••••" value="1234">
+            </div>
+            
+            <button class="btn" onclick="login()">
+                <i class="fas fa-unlock-alt"></i> Initialize Session
+            </button>
+            
+            <p style="color: var(--text-dim); font-size: 10px; margin-top: 15px; letter-spacing: 0.5px;">
+                🔒 ZECO Secure Connection • AES-256 Encrypted
+            </p>
+        </div>
+    </div>
+
+    <!-- ========== DASHBOARD ========== -->
+    <div class="dashboard-container" id="dashboard">
+
+        <!-- HEADER -->
+        <header>
+            <div class="logo-area">
+                <div class="zeco-logo">
+                    <div class="zeco-symbol"></div>
+                    <span class="zeco-text">ZECO</span>
+                </div>
+                <p class="meter-id">METER SYSTEM // <span id="displayMeterId">MTR000</span> • ZECO Smart Grid</p>
+            </div>
+            <div class="header-controls">
+                <div class="connection-status status-disconnected" id="connStatus">
+                    🔴 Offline
+                </div>
+                <button class="btn-logout" onclick="logout()">
+                    <i class="fas fa-power-off"></i> Exit
+                </button>
+            </div>
+        </header>
+
+        <!-- WARNING BANNERS -->
+        <div class="warning-banner" id="warningMsg">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span id="warningText">CRITICAL WARNING DETECTED</span>
+        </div>
+
+        <div class="warning-banner success" id="powerRestoredMsg" style="display:none;">
+            <i class="fas fa-bolt"></i>
+            <strong>GRID STATUS RESTORED:</strong> Power re-connected successfully!
+        </div>
+
+        <!-- MAIN GRID -->
+        <div class="grid-layout">
+
+            <!-- LEFT COLUMN -->
+            <div class="left-col">
+
+                <!-- DIGITAL WALLET -->
+                <div class="panel" id="walletPanel">
+                    <div class="panel-title"><i class="fas fa-wallet"></i> Digital Wallet</div>
+                    
+                    <div class="main-balance-display">
+                        <div class="label-text">AVAILABLE BALANCE</div>
+                        <div class="big-value gold-text" id="balanceDisplay">
+                            <span id="balance">0</span> <span class="currency">TZS</span>
+                        </div>
+                        <div style="margin-top: 5px;">
+                            <span class="label-text">Monthly VAT: </span>
+                            <span class="vat-status-badge pending" id="vatStatusBadge">PENDING</span>
+                        </div>
+                    </div>
+
+                    <div class="main-balance-display">
+                        <div class="label-text">PREPAID METRIC BALANCE</div>
+                        <div class="big-value cyan-text" id="unitsDisplay">
+                            <span id="liveUnits">0.00</span> <span class="currency">kWh</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TELEMETRY FEED -->
+                <div class="panel">
+                    <div class="panel-title"><i class="fas fa-bolt"></i> Telemetry Feed</div>
+                    <div class="telemetry-grid">
+                        <div class="tel-card">
+                            <div class="label">VOLTAGE</div>
+                            <div class="value"><span id="voltage">0.0</span>V</div>
+                        </div>
+                        <div class="tel-card">
+                            <div class="label">CURRENT</div>
+                            <div class="value"><span id="current">0.00</span>A</div>
+                        </div>
+                        <div class="tel-card">
+                            <div class="label">LOAD</div>
+                            <div class="value"><span id="power">0.0</span>W</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ACTUATOR CONTROL -->
+                <div class="panel">
+                    <div class="panel-title"><i class="fas fa-toggle-on"></i> Actuator Control</div>
+                    
+                    <div class="relay-status off" id="relayStatusDiv">
+                        <span style="font-size: 12px; letter-spacing: 1px;">MAIN LOAD BREAKER</span>
+                        <span class="status-text off" id="relayStatus">OFF</span>
+                    </div>
+
+                    <div class="relay-action-grid">
+                        <button class="btn btn-green" id="relayOnBtn" onclick="controlRelay(1)">
+                            <i class="fas fa-power-off"></i> Connect Load
+                        </button>
+                        <button class="btn btn-red" id="relayOffBtn" onclick="controlRelay(0)">
+                            <i class="fas fa-ban"></i> Isolate Load
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="right-col">
+
+                <!-- FINANCIAL ACTIONS -->
+                <div class="panel" style="min-height: 480px;">
+                    
+                    <!-- TABS -->
+                    <div class="nav-tabs">
+                        <button class="tab-btn active" onclick="switchTab('buyPanel', this)">
+                            <i class="fas fa-shopping-cart"></i> Purchase
+                        </button>
+                        <button class="tab-btn" onclick="switchTab('mobilePanel', this)">
+                            <i class="fas fa-mobile-alt"></i> Mobile Money
+                        </button>
+                        <button class="tab-btn" onclick="switchTab('autoPanel', this)">
+                            <i class="fas fa-robot"></i> Automation
+                        </button>
+                    </div>
+
+                    <!-- TAB 1: PURCHASE ENERGY -->
+                    <div class="panel-container active" id="buyPanel">
+                        <p style="font-size: 12px; color: var(--text-dim); margin-bottom: 20px; line-height: 1.6;">
+                            Convert digital wallet funds into physical energy units.<br>
+                            <strong>Rate: 350 TZS = 1 kWh</strong>
+                        </p>
+
+                        <div id="taxLockMsg" style="color: var(--neon-red); font-size: 12px; margin-bottom: 15px; font-weight: bold; display: none; background: rgba(255,82,82,0.1); padding: 10px; border-radius: 4px;">
+                            ⚠️ TRANSACTION LOCKED: Monthly VAT (2,200 TZS) pending.
+                        </div>
+
+                        <div id="noUnitsMsg" style="color: var(--neon-orange); font-size: 12px; margin-bottom: 15px; font-weight: bold; display: none; background: rgba(255,215,64,0.1); padding: 10px; border-radius: 4px;">
+                            ℹ️ NOTICE: Meter depleted. Buy units to restore power.
+                        </div>
+
+                        <div id="zeroFundsLockMsg" style="color: var(--neon-red); font-size: 12px; margin-bottom: 15px; font-weight: bold; display: none; background: rgba(255,82,82,0.1); padding: 10px; border-radius: 4px;">
+                            🚨 CRITICAL: Wallet empty and meter down. Use Mobile Money to fund.
+                        </div>
+
+                        <div class="input-group">
+                            <label><i class="fas fa-coins"></i> CONVERSION VALUE (TZS)</label>
+                            <input type="number" id="manualAmount" placeholder="Enter amount to spend" min="100" value="5000">
+                        </div>
+
+                        <div class="preset-grid">
+                            <button class="preset-btn" onclick="setManualAmount(2000)">2,000</button>
+                            <button class="preset-btn" onclick="setManualAmount(5000)">5,000</button>
+                            <button class="preset-btn" onclick="setManualAmount(10000)">10,000</button>
+                            <button class="preset-btn" onclick="setManualAmount(20000)">20,000</button>
+                        </div>
+
+                        <button class="btn btn-green" id="buyBtn" onclick="buyUnitsFromBalance()">
+                            <i class="fas fa-exchange-alt"></i> Authorize Conversion
+                        </button>
+
+                        <!-- TRANSACTION STATUS -->
+                        <div id="transactionStatus"></div>
+                    </div>
+
+                    <!-- TAB 2: MOBILE MONEY -->
+                    <div class="panel-container" id="mobilePanel">
+                        <p style="font-size: 12px; color: var(--text-dim); margin-bottom: 20px;">
+                            <i class="fas fa-info-circle"></i> Mobile money deposit integration.<br>
+                            Supported: M-PESA, Tigo Pesa, Airtel Money
+                        </p>
+
+                        <div class="provider-select">
+                            <div class="provider-btn selected" onclick="selectProvider('mpesa')">
+                                <i class="fas fa-phone"></i> M-PESA
+                            </div>
+                            <div class="provider-btn" onclick="selectProvider('tigopesa')">
+                                <i class="fas fa-phone"></i> TIGO PESA
+                            </div>
+                            <div class="provider-btn" onclick="selectProvider('airtel')">
+                                <i class="fas fa-phone"></i> AIRTEL
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label><i class="fas fa-user"></i> MOBILE ACCOUNT NUMBER</label>
+                            <input type="text" id="phoneNumber" placeholder="e.g., 077XXXXXXX">
+                        </div>
+
+                        <div class="input-group">
+                            <label><i class="fas fa-money-bill-wave"></i> DEPOSIT AMOUNT (TZS)</label>
+                            <input type="number" id="mobileAmount" placeholder="Enter deposit amount" min="100" value="5000">
+                        </div>
+
+                        <button class="btn btn-orange" onclick="addMoneyToBalance()">
+                            <i class="fas fa-check-circle"></i> Execute External Payment
+                        </button>
+
+                        <div id="paymentStatus"></div>
+                    </div>
+
+                    <!-- TAB 3: AUTOMATION -->
+                    <div class="panel-container" id="autoPanel">
+                        <p style="font-size: 12px; color: var(--text-dim); margin-bottom: 20px; line-height: 1.6;">
+                            <i class="fas fa-robot"></i> Smart Auto-Purchase.<br>
+                            Automatically buys units when below threshold.
+                        </p>
+
+                        <div class="auto-control">
+                            <div>
+                                <strong style="font-size: 13px; color: var(--zeco-gold);">AUTO-CONVERSION</strong>
+                                <div style="font-size: 10px; color: var(--text-dim);">Trigger automated purchases</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="autoBuyToggle" onchange="toggleAutoBuyUnits()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                            <div class="input-group" style="margin-bottom: 0;">
+                                <label><i class="fas fa-arrow-down"></i> THRESHOLD (kWh)</label>
+                                <input type="number" id="thresholdInput" step="0.5" value="3.0">
+                            </div>
+                            <div class="input-group" style="margin-bottom: 0;">
+                                <label><i class="fas fa-shopping-bag"></i> TOPUP AMOUNT (TZS)</label>
+                                <input type="number" id="amountInput" value="10000">
+                            </div>
+                        </div>
+
+                        <button class="btn" onclick="saveAutoBuySettings()">
+                            <i class="fas fa-lock"></i> Lock Automation Rules
+                        </button>
+
+                        <div id="autoNotificationMsg" style="margin-top: 15px; text-align: center; font-size: 12px; padding: 10px; border-radius: 4px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DEBUG PANEL -->
+        <div class="debug-panel" id="debugPanel">
+            <div id="debugContent"></div>
+        </div>
+
+        <!-- FOOTER -->
+        <div style="text-align: center; padding: 20px 0; color: var(--text-dim); font-size: 11px; letter-spacing: 1px; border-top: 1px solid rgba(255, 215, 0, 0.15); margin-top: 20px;">
+            <i class="fas fa-shield-alt"></i> ZECO Smart Grid Terminal v3.0
+        </div>
+    </div>
+
+    <!-- ========== JAVASCRIPT ========== -->
+    <script>
+        // ============================================
+        // CONFIGURATION - MATCH YOUR ESP32
+        // ============================================
+        const BLYNK_TOKEN = "S6xX_Ex4ZK1dN9nV6E84FwNtp7G2_6Nx";
+        const BLYNK_API = "https://blynk.cloud/external/api";
+
+        const PIN_VOLTAGE = "V0";
+        const PIN_CURRENT = "V1";
+        const PIN_POWER = "V2";
+        const PIN_ENERGY = "V3";
+        const PIN_BALANCE = "V4";
+        const PIN_RELAY = "V5";
+        const PIN_TOPUP = "V6";
+
+        const RATE_PER_KWH = 350;
+        const MONTHLY_TAX = 2200;
+
+        // ============================================
+        // STATE
+        // ============================================
+        let currentBalanceTZS = 0;
+        let currentUnits = 0;
+        let currentRelayState = 0;
+        let selectedProvider = "mpesa";
+        let currentMeter = null;
+        let autoBuyEnabled = false;
+        let autoBuyTriggeredRecently = false;
+        let autoThreshold = 3.0;
+        let autoAmount = 10000;
+        let liveInterval = null;
+        let isProcessing = false;
+        let debugMode = true;
+
+        const meters = { 
+            "MTR001": { password: "1234" },
+            "MTR002": { password: "5678" }
+        };
+
+        // ============================================
+        // DEBUG FUNCTIONS
+        // ============================================
+        function debugLog(message) {
+            if (!debugMode) return;
+            console.log(`[DEBUG] ${message}`);
+            
+            const debugPanel = document.getElementById('debugPanel');
+            const debugContent = document.getElementById('debugContent');
+            
+            debugPanel.style.display = 'block';
+            const time = new Date().toLocaleTimeString();
+            debugContent.innerHTML += `<div class="debug-line">[${time}] ${message}</div>`;
+            
+            const lines = debugContent.getElementsByClassName('debug-line');
+            while (lines.length > 10) {
+                lines[0].remove();
+            }
+            debugContent.scrollTop = debugContent.scrollHeight;
+        }
+
+        function animateBalance() {
+            const display = document.getElementById('balanceDisplay');
+            display.classList.remove('balance-update');
+            void display.offsetWidth;
+            display.classList.add('balance-update');
+        }
+
+        function animateUnits() {
+            const display = document.getElementById('unitsDisplay');
+            display.classList.remove('balance-update');
+            void display.offsetWidth;
+            display.classList.add('balance-update');
+        }
+
+        // ============================================
+        // PARTICLES
+        // ============================================
+        (function createParticles() {
+            const container = document.body;
+            const count = 35;
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('div');
+                el.className = 'particle';
+                const size = 2 + Math.random() * 4;
+                el.style.width = size + 'px';
+                el.style.height = size + 'px';
+                el.style.left = Math.random() * 100 + '%';
+                el.style.animationDuration = 12 + Math.random() * 20 + 's';
+                el.style.animationDelay = Math.random() * 20 + 's';
+                el.style.opacity = 0.2 + Math.random() * 0.4;
+                container.appendChild(el);
+            }
+        })();
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toastMessage');
+            
+            toast.className = 'toast';
+            if (type === 'error') toast.classList.add('error');
+            if (type === 'success') toast.classList.add('success');
+            
+            msgEl.textContent = message;
+            toast.style.display = 'block';
+            
+            clearTimeout(window.toastTimeout);
+            window.toastTimeout = setTimeout(() => {
+                toast.style.display = 'none';
+            }, 4000);
+            
+            debugLog(`Toast [${type}]: ${message}`);
+        }
+
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.panel-container').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+            
+            if (tabId === 'autoPanel') loadAutoBuySettings();
+        }
+
+        function setManualAmount(amount) {
+            document.getElementById('manualAmount').value = amount;
+            debugLog(`Preset amount selected: ${amount} TZS`);
+        }
+
+        function selectProvider(provider) {
+            selectedProvider = provider;
+            document.querySelectorAll('.provider-btn').forEach(btn => btn.classList.remove('selected'));
+            document.querySelector(`.provider-btn[onclick*="${provider}"]`).classList.add('selected');
+            debugLog(`Provider selected: ${provider}`);
+        }
+
+        // ============================================
+        // BLYNK API FUNCTIONS
+        // ============================================
+        async function getMeterData(pin) {
+            try {
+                const url = `${BLYNK_API}/get?token=${BLYNK_TOKEN}&${pin}`;
+                debugLog(`Fetching: ${url}`);
+                
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                
+                const text = await response.text();
+                debugLog(`Pin ${pin} response: "${text}"`);
+                
+                if (!text || text === 'null' || text === '') return null;
+                return text.trim();
+            } catch (error) {
+                debugLog(`Error reading pin ${pin}: ${error.message}`);
+                return null;
+            }
+        }
+
+        async function sendCommandToMeter(pin, value) {
+            try {
+                const url = `${BLYNK_API}/update?token=${BLYNK_TOKEN}&${pin}=${value}`;
+                debugLog(`Sending command: ${url}`);
+                
+                const response = await fetch(url, { method: 'GET' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                
+                debugLog(`Command sent successfully: ${pin}=${value}`);
+                return true;
+            } catch (error) {
+                debugLog(`Error sending command: ${error.message}`);
+                return false;
+            }
+        }
+
+        // ============================================
+        // DATA FETCHING WITH RETRY
+        // ============================================
+        async function fetchLiveData(retryCount = 0) {
+            if (!currentMeter) {
+                debugLog('No meter connected, skipping fetch');
+                return false;
+            }
+
+            debugLog(`Fetching live data (attempt ${retryCount + 1})...`);
+
+            try {
+                const [voltage, current, power, energy, balance, relay] = await Promise.all([
+                    getMeterData(PIN_VOLTAGE),
+                    getMeterData(PIN_CURRENT),
+                    getMeterData(PIN_POWER),
+                    getMeterData(PIN_ENERGY),
+                    getMeterData(PIN_BALANCE),
+                    getMeterData(PIN_RELAY)
+                ]);
+
+                if (voltage !== null && voltage !== 'null' && voltage !== '') {
+                    document.getElementById('connStatus').className = 'connection-status status-connected';
+                    document.getElementById('connStatus').innerHTML = '✅ Online';
+                } else {
+                    document.getElementById('connStatus').className = 'connection-status status-disconnected';
+                    document.getElementById('connStatus').innerHTML = '⚠️ Offline';
+                    return false;
+                }
+
+                document.getElementById('voltage').innerHTML = parseFloat(voltage).toFixed(1) || '0.0';
+                document.getElementById('current').innerHTML = parseFloat(current).toFixed(2) || '0.00';
+                document.getElementById('power').innerHTML = parseFloat(power).toFixed(1) || '0.0';
+
+                if (energy !== null && energy !== 'null') {
+                    const newUnits = parseFloat(energy);
+                    if (newUnits !== currentUnits) {
+                        debugLog(`Units changed: ${currentUnits.toFixed(2)} → ${newUnits.toFixed(2)} kWh`);
+                        currentUnits = newUnits;
+                        document.getElementById('liveUnits').innerHTML = currentUnits.toFixed(2);
+                        animateUnits();
+                    }
+                }
+
+                if (balance !== null && balance !== 'null') {
+                    const newBalance = parseFloat(balance);
+                    if (newBalance !== currentBalanceTZS) {
+                        debugLog(`Balance changed: ${currentBalanceTZS.toFixed(0)} → ${newBalance.toFixed(0)} TZS`);
+                        currentBalanceTZS = newBalance;
+                        document.getElementById('balance').innerHTML = currentBalanceTZS.toLocaleString();
+                        animateBalance();
+                    }
+                }
+
+                const relayState = parseInt(relay);
+                const relaySpan = document.getElementById('relayStatus');
+                const relayDiv = document.getElementById('relayStatusDiv');
+
+                if (relayState === 1) {
+                    relaySpan.innerHTML = 'ON';
+                    relaySpan.className = 'status-text on';
+                    relayDiv.className = 'relay-status on';
+                    currentRelayState = 1;
+                } else {
+                    relaySpan.innerHTML = 'OFF';
+                    relaySpan.className = 'status-text off';
+                    relayDiv.className = 'relay-status off';
+                    currentRelayState = 0;
+                }
+
+                updateUI();
+                debugLog(`Data updated: Balance=${currentBalanceTZS}, Units=${currentUnits.toFixed(2)}`);
+                return true;
+
+            } catch (error) {
+                debugLog(`Fetch error: ${error.message}`);
+                if (retryCount < 3) {
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    return fetchLiveData(retryCount + 1);
+                }
+                return false;
+            }
+        }
+
+        // ============================================
+        // UI UPDATE
+        // ============================================
+        function updateUI() {
+            const badge = document.getElementById('vatStatusBadge');
+            const warningDiv = document.getElementById('warningMsg');
+            const warningText = document.getElementById('warningText');
+            const taxLockMsg = document.getElementById('taxLockMsg');
+            const noUnitsMsg = document.getElementById('noUnitsMsg');
+            const zeroFundsMsg = document.getElementById('zeroFundsLockMsg');
+            const onBtn = document.getElementById('relayOnBtn');
+            const offBtn = document.getElementById('relayOffBtn');
+
+            const hasNoUnits = (currentUnits <= 0.05);
+            const isVATPaid = (currentBalanceTZS >= MONTHLY_TAX);
+
+            if (isVATPaid) {
+                badge.className = 'vat-status-badge paid';
+                badge.innerHTML = '✅ PAID';
+            } else {
+                badge.className = 'vat-status-badge pending';
+                badge.innerHTML = '⚠️ PENDING';
+            }
+
+            if (!isVATPaid) {
+                onBtn.disabled = true;
+                taxLockMsg.style.display = 'block';
+                noUnitsMsg.style.display = 'none';
+                zeroFundsMsg.style.display = 'none';
+                warningDiv.style.display = 'flex';
+                warningText.innerHTML = `🔴 TAX DELINQUENCY! Requires ${MONTHLY_TAX.toLocaleString()} TZS VAT.`;
+            } 
+            else if (hasNoUnits && currentBalanceTZS > 0) {
+                onBtn.disabled = true;
+                noUnitsMsg.style.display = 'block';
+                taxLockMsg.style.display = 'none';
+                zeroFundsMsg.style.display = 'none';
+                warningDiv.style.display = 'flex';
+                warningText.innerHTML = `⚠️ OUT OF ENERGY! Buy units to restore power.`;
+            } 
+            else if (currentBalanceTZS <= 0 && hasNoUnits) {
+                onBtn.disabled = true;
+                offBtn.disabled = true;
+                zeroFundsMsg.style.display = 'block';
+                noUnitsMsg.style.display = 'none';
+                taxLockMsg.style.display = 'none';
+                warningDiv.style.display = 'flex';
+                warningText.innerHTML = '🚨 EMERGENCY BLACKOUT! Insufficient assets.';
+            } 
+            else if (currentUnits <= 2.0 && currentUnits > 0) {
+                onBtn.disabled = false;
+                offBtn.disabled = false;
+                noUnitsMsg.style.display = 'none';
+                zeroFundsMsg.style.display = 'none';
+                taxLockMsg.style.display = 'none';
+                warningDiv.style.display = 'flex';
+                warningText.innerHTML = `⚠️ LOW UNITS! ${currentUnits.toFixed(2)} kWh remaining.`;
+            } 
+            else {
+                onBtn.disabled = false;
+                offBtn.disabled = false;
+                noUnitsMsg.style.display = 'none';
+                zeroFundsMsg.style.display = 'none';
+                taxLockMsg.style.display = 'none';
+                warningDiv.style.display = 'none';
+            }
+        }
+
+        // ============================================
+        // ACTIONS
+        // ============================================
+        async function controlRelay(state) {
+            if (state === 1) {
+                if (currentBalanceTZS < MONTHLY_TAX) {
+                    showToast('❌ VAT pending! Cannot turn ON.', 'error');
+                    return;
+                }
+                if (currentUnits <= 0.05) {
+                    showToast('❌ No units! Cannot turn ON.', 'error');
+                    return;
+                }
+            }
+            
+            const success = await sendCommandToMeter(PIN_RELAY, state);
+            if (success) {
+                showToast(state === 1 ? '✅ Power ON' : '✅ Power OFF', 'success');
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                await fetchLiveData();
+            } else {
+                showToast('❌ Command failed', 'error');
+            }
+        }
+
+        async function buyUnitsFromBalance() {
+            if (isProcessing) {
+                showToast('⏳ Transaction in progress...', 'info');
+                return;
+            }
+
+            const amountToSpend = parseInt(document.getElementById('manualAmount').value);
+            const statusDiv = document.getElementById('transactionStatus');
+            
+            if (!amountToSpend || amountToSpend <= 0) {
+                showToast('Please enter a valid amount', 'error');
+                return;
+            }
+            
+            if (amountToSpend > currentBalanceTZS) {
+                showToast(`Insufficient! Balance: ${currentBalanceTZS.toLocaleString()} TZS`, 'error');
+                return;
+            }
+
+            if (currentBalanceTZS < MONTHLY_TAX) {
+                showToast('❌ VAT pending! Cannot purchase.', 'error');
+                return;
+            }
+
+            const unitsToAdd = amountToSpend / RATE_PER_KWH;
+            const expectedBalance = currentBalanceTZS - amountToSpend;
+            const expectedUnits = currentUnits + unitsToAdd;
+
+            debugLog(`Purchase: ${amountToSpend} TZS → ${unitsToAdd.toFixed(2)} kWh`);
+            debugLog(`Expected: Balance ${expectedBalance.toFixed(0)}, Units ${expectedUnits.toFixed(2)}`);
+
+            isProcessing = true;
+            document.getElementById('buyBtn').disabled = true;
+            
+            statusDiv.className = 'processing';
+            statusDiv.style.display = 'block';
+            statusDiv.innerHTML = `
+                <i class="fas fa-spinner spinner"></i> 
+                <strong>Processing Purchase...</strong><br>
+                <span style="font-size: 11px; opacity: 0.8;">
+                    Adding ${unitsToAdd.toFixed(2)} kWh<br>
+                    Balance: ${currentBalanceTZS.toLocaleString()} → ${expectedBalance.toLocaleString()} TZS
+                </span>
+            `;
+
+            const success = await sendCommandToMeter(PIN_TOPUP, amountToSpend);
+            
+            if (success) {
+                showToast(`⏳ Processing ${amountToSpend} TZS purchase...`, 'info');
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                await fetchLiveData();
+                
+                if (currentBalanceTZS < expectedBalance + 1) {
+                    statusDiv.className = 'success';
+                    statusDiv.innerHTML = `
+                        <i class="fas fa-check-circle"></i>
+                        <strong>✅ PURCHASE SUCCESSFUL!</strong><br>
+                        Added ${unitsToAdd.toFixed(2)} kWh<br>
+                        <span style="color: var(--zeco-gold);">
+                            New Balance: ${currentBalanceTZS.toLocaleString()} TZS
+                        </span><br>
+                        <span style="color: var(--neon-cyan);">
+                            New Units: ${currentUnits.toFixed(2)} kWh
+                        </span>
+                    `;
+                    showToast(`✅ Purchased ${unitsToAdd.toFixed(2)} kWh`, 'success');
+                    animateBalance();
+                    animateUnits();
+                } else {
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                    await fetchLiveData();
+                    
+                    if (currentBalanceTZS < expectedBalance + 1) {
+                        statusDiv.className = 'success';
+                        statusDiv.innerHTML = `
+                            <i class="fas fa-check-circle"></i>
+                            <strong>✅ PURCHASE COMPLETED</strong><br>
+                            Balance: ${currentBalanceTZS.toLocaleString()} TZS<br>
+                            Units: ${currentUnits.toFixed(2)} kWh
+                        `;
+                    } else {
+                        statusDiv.className = 'error';
+                        statusDiv.innerHTML = `
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <strong>⚠️ Balance Update Delayed</strong><br>
+                            Command sent to meter. Check ESP32.<br>
+                            Expected balance: ${expectedBalance.toLocaleString()} TZS
+                        `;
+                        showToast('⚠️ Check ESP32 - balance not updated', 'error');
+                    }
+                }
+            } else {
+                statusDiv.className = 'error';
+                statusDiv.innerHTML = `
+                    <i class="fas fa-times-circle"></i>
+                    <strong>❌ Transaction Failed</strong><br>
+                    Could not communicate with meter.
+                `;
+                showToast('❌ Purchase failed', 'error');
+            }
+
+            document.getElementById('manualAmount').value = '';
+            isProcessing = false;
+            document.getElementById('buyBtn').disabled = false;
+
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+                statusDiv.className = '';
+            }, 8000);
+        }
+
+        async function addMoneyToBalance() {
+            if (isProcessing) {
+                showToast('⏳ Processing...', 'info');
+                return;
+            }
+
+            const phone = document.getElementById('phoneNumber').value;
+            const amount = parseInt(document.getElementById('mobileAmount').value);
+            const statusDiv = document.getElementById('paymentStatus');
+
+            if (!phone || phone.length < 8) {
+                showToast('Enter a valid phone number', 'error');
+                return;
+            }
+            
+            if (!amount || amount <= 0) {
+                showToast('Enter a valid amount', 'error');
+                return;
+            }
+
+            isProcessing = true;
+            statusDiv.className = '';
+            statusDiv.innerHTML = '<i class="fas fa-spinner spinner"></i> Processing payment...';
+
+            const expectedBalance = currentBalanceTZS + amount;
+            debugLog(`Deposit: ${amount} TZS via ${selectedProvider}, expected: ${expectedBalance}`);
+
+            const success = await sendCommandToMeter(PIN_BALANCE, expectedBalance);
+            
+            if (success) {
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                await fetchLiveData();
+                
+                if (currentBalanceTZS >= expectedBalance - 1) {
+                    statusDiv.className = 'success';
+                    statusDiv.innerHTML = `
+                        ✅ ${amount.toLocaleString()} TZS added via ${selectedProvider.toUpperCase()}<br>
+                        New Balance: ${currentBalanceTZS.toLocaleString()} TZS
+                    `;
+                    showToast(`💰 ${amount.toLocaleString()} TZS deposited!`, 'success');
+                    animateBalance();
+                } else {
+                    statusDiv.className = 'error';
+                    statusDiv.innerHTML = '❌ Balance not updated. Check ESP32.';
+                }
+                
+                document.getElementById('phoneNumber').value = '';
+                document.getElementById('mobileAmount').value = '';
+            } else {
+                statusDiv.className = 'error';
+                statusDiv.innerHTML = '❌ Payment failed. Try again.';
+                showToast('❌ Deposit failed', 'error');
+            }
+
+            isProcessing = false;
+            setTimeout(() => {
+                statusDiv.className = '';
+                statusDiv.innerHTML = '';
+            }, 6000);
+        }
+
+        // ============================================
+        // AUTOMATION
+        // ============================================
+        function toggleAutoBuyUnits() {
+            autoBuyEnabled = document.getElementById('autoBuyToggle').checked;
+            autoBuyTriggeredRecently = false;
+            const msg = document.getElementById('autoNotificationMsg');
+            
+            if (autoBuyEnabled) {
+                msg.innerHTML = '🤖 <strong>AUTO-PURCHASE ACTIVE</strong>';
+                msg.style.background = 'rgba(255,215,0,0.1)';
+                msg.style.color = 'var(--zeco-gold)';
+                debugLog('Automation enabled');
+                setTimeout(() => checkAndPerformAutoBuy(), 500);
+            } else {
+                msg.innerHTML = '🚫 Automation offline';
+                msg.style.background = 'rgba(255,82,82,0.1)';
+                msg.style.color = 'var(--neon-red)';
+                debugLog('Automation disabled');
+            }
+        }
+
+        function saveAutoBuySettings() {
+            autoThreshold = parseFloat(document.getElementById('thresholdInput').value);
+            autoAmount = parseFloat(document.getElementById('amountInput').value);
+            
+            if (currentMeter) {
+                localStorage.setItem(`${currentMeter}_auto_threshold`, autoThreshold);
+                localStorage.setItem(`${currentMeter}_auto_amount`, autoAmount);
+            }
+            
+            showToast('✅ Automation settings saved!', 'success');
+            debugLog(`Auto settings saved: threshold=${autoThreshold}, amount=${autoAmount}`);
+        }
+
+        function loadAutoBuySettings() {
+            if (currentMeter) {
+                const savedThreshold = localStorage.getItem(`${currentMeter}_auto_threshold`);
+                const savedAmount = localStorage.getItem(`${currentMeter}_auto_amount`);
+                if (savedThreshold !== null) autoThreshold = parseFloat(savedThreshold);
+                if (savedAmount !== null) autoAmount = parseFloat(savedAmount);
+            }
+            document.getElementById('thresholdInput').value = autoThreshold;
+            document.getElementById('amountInput').value = autoAmount;
+            debugLog(`Auto settings loaded: threshold=${autoThreshold}, amount=${autoAmount}`);
+        }
+
+        async function checkAndPerformAutoBuy() {
+            if (!autoBuyEnabled || autoBuyTriggeredRecently || currentBalanceTZS < MONTHLY_TAX) return false;
+            
+            if (currentUnits <= autoThreshold && currentUnits > 0 && currentBalanceTZS >= autoAmount) {
+                debugLog(`Auto-buy triggered! Units: ${currentUnits.toFixed(2)} <= ${autoThreshold}`);
+                autoBuyTriggeredRecently = true;
+                
+                const msg = document.getElementById('autoNotificationMsg');
+                msg.innerHTML = '<i class="fas fa-spinner spinner"></i> AUTO-PURCHASE TRIGGERED...';
+                msg.style.background = 'rgba(255,215,0,0.1)';
+                msg.style.color = 'var(--zeco-gold)';
+                
+                const success = await sendCommandToMeter(PIN_TOPUP, autoAmount);
+                
+                if (success) {
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                    await fetchLiveData();
+                    autoBuyTriggeredRecently = false;
+                    
+                    const unitsAdded = autoAmount / RATE_PER_KWH;
+                    msg.innerHTML = `✅ Auto-purchase: ${unitsAdded.toFixed(2)} kWh added`;
+                    msg.style.background = 'rgba(0,168,107,0.2)';
+                    msg.style.color = 'var(--zeco-green)';
+                    showToast(`🤖 Auto-purchase: ${unitsAdded.toFixed(2)} kWh`, 'success');
+                    animateBalance();
+                    animateUnits();
+                    debugLog(`Auto-purchase completed: ${unitsAdded.toFixed(2)} kWh`);
+                } else {
+                    autoBuyTriggeredRecently = false;
+                    msg.innerHTML = '❌ Auto-purchase failed';
+                    msg.style.background = 'rgba(255,82,82,0.2)';
+                    msg.style.color = 'var(--neon-red)';
+                    debugLog('Auto-purchase failed');
+                }
+                
+                return true;
+            }
+            return false;
+        }
+
+        // ============================================
+        // AUTHENTICATION
+        // ============================================
+        function login() {
+            const meterId = document.getElementById('meterId').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (meters[meterId] && meters[meterId].password === password) {
+                currentMeter = meterId;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                document.getElementById('displayMeterId').innerHTML = meterId;
+                
+                debugLog(`User logged in: ${meterId}`);
+                loadAutoBuySettings();
+                
+                if (liveInterval) clearInterval(liveInterval);
+                liveInterval = setInterval(async () => {
+                    if (currentMeter) {
+                        await fetchLiveData();
+                        if (autoBuyEnabled) await checkAndPerformAutoBuy();
+                    }
+                }, 3000);
+                
+                fetchLiveData();
+                showToast(`✅ Connected to ${meterId} • ZECO Smart Grid`, 'success');
+                
+            } else {
+                showToast('❌ Invalid credentials', 'error');
+                debugLog(`Login failed for: ${meterId}`);
+            }
+        }
+
+        function logout() {
+            currentMeter = null;
+            if (liveInterval) clearInterval(liveInterval);
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('connStatus').className = 'connection-status status-disconnected';
+            document.getElementById('connStatus').innerHTML = '🔴 Offline';
+            showToast('🔒 Session ended', 'info');
+            debugLog('User logged out');
+        }
+
+        // ============================================
+        // KEYBOARD SHORTCUTS
+        // ============================================
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                if (document.getElementById('loginScreen').style.display !== 'none') {
+                    login();
+                }
+            }
+            if (e.key === 'Escape') {
+                if (currentMeter) logout();
+            }
+            if (e.key === 'd' && e.ctrlKey) {
+                const panel = document.getElementById('debugPanel');
+                panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+                debugLog('Debug panel toggled');
+            }
+        });
+
+        // ============================================
+        // INIT
+        // ============================================
+        console.log('⚡ ZECO Smart Grid Terminal v3.0 Loaded');
+        console.log('📋 Template: smart auto meter');
+        console.log('🔑 Auth Token:', BLYNK_TOKEN);
+        console.log('📊 Virtual Pins: V0-V6');
+        console.log('💡 Press ENTER to login, ESC to logout');
+        console.log('💡 Press Ctrl+D to toggle debug panel');
+        
+        debugLog('ZECO Terminal initialized');
+        debugLog(`Blynk Token: ${BLYNK_TOKEN.substring(0, 10)}...`);
+        debugLog('Waiting for login...');
+    </script>
+
+</body>
+</html>
